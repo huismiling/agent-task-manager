@@ -1,0 +1,7 @@
+src/**
+tsconfig.json
+esbuild.config.mjs
+**/*.map
+*.vsix
+node_modules/**
+.DS_Store

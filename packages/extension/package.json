@@ -1,0 +1,580 @@
+{
+  "name": "agent-task-manager",
+  "displayName": "Agent Task Manager",
+  "description": "Manage local & remote AI coding agent tasks across CLIs/IDEs (Claude Code, Codex, TRAE CLI, Antigravity, Gemini, OpenCode, Aider, Cursor, Cline/Roo, Copilot). Live worklogs, persistent remote tmux sessions, cross-agent handoff, model switching, GPU monitor & multi-format preview.",
+  "version": "0.1.0",
+  "publisher": "huismiling",
+  "license": "MIT",
+  "icon": "resources/icon.png",
+  "galleryBanner": {
+    "color": "#0F172A",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/huismiling/agent-task-manager.git"
+  },
+  "homepage": "https://github.com/huismiling/agent-task-manager#readme",
+  "bugs": {
+    "url": "https://github.com/huismiling/agent-task-manager/issues"
+  },
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "extensionKind": [
+    "workspace",
+    "ui"
+  ],
+  "categories": [
+    "Other",
+    "Machine Learning"
+  ],
+  "keywords": [
+    "ai-agent",
+    "claude-code",
+    "codex",
+    "trae",
+    "remote-ssh"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "watch": "node esbuild.config.mjs --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "package": "node esbuild.config.mjs --production && npx -y @vscode/vsce package --no-dependencies",
+    "publish:ovsx": "npx -y ovsx publish"
+  },
+  "dependencies": {
+    "@agent-hub/core": "*"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "agent-task-manager",
+          "title": "Agent Tasks",
+          "icon": "resources/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "agent-task-manager": [
+        {
+          "id": "agentTaskManager.tasksView",
+          "name": "Agent Tasks",
+          "contextualTitle": "Agent Tasks"
+        },
+        {
+          "id": "agentTaskManager.hostsView",
+          "name": "Hosts & Connections",
+          "contextualTitle": "Hosts"
+        },
+        {
+          "id": "agentTaskManager.agentsView",
+          "name": "Agents & Models",
+          "contextualTitle": "Agents & Models"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "agentTaskManager.refresh",
+        "title": "Refresh Agent Tasks",
+        "category": "Agent Tasks",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "agentTaskManager.openTask",
+        "title": "Open Task Worklog & Controls",
+        "category": "Agent Tasks",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "agentTaskManager.continueTask",
+        "title": "Continue Task...",
+        "category": "Agent Tasks",
+        "icon": "$(play)"
+      },
+      {
+        "command": "agentTaskManager.resumeInTerminal",
+        "title": "Resume in Terminal",
+        "category": "Agent Tasks",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "agentTaskManager.takeoverTask",
+        "title": "Takeover / Handoff Task...",
+        "category": "Agent Tasks",
+        "icon": "$(arrow-swap)"
+      },
+      {
+        "command": "agentTaskManager.switchModel",
+        "title": "Switch Agent Model...",
+        "category": "Agent Tasks",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "agentTaskManager.stopTask",
+        "title": "Stop Running Task",
+        "category": "Agent Tasks",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "agentTaskManager.regenerateTitle",
+        "title": "Generate Smart Title (Small Model)",
+        "category": "Agent Tasks",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "agentTaskManager.exportWorklog",
+        "title": "Export Worklog to Markdown",
+        "category": "Agent Tasks",
+        "icon": "$(export)"
+      },
+      {
+        "command": "agentTaskManager.filterTasks",
+        "title": "Filter Tasks",
+        "category": "Agent Tasks",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "agentTaskManager.toggleHideHistory",
+        "title": "Hide Older History Tasks",
+        "category": "Agent Tasks",
+        "icon": "$(eye-closed)"
+      },
+      {
+        "command": "agentTaskManager.showHistoryTasks",
+        "title": "Show Older History Tasks",
+        "category": "Agent Tasks",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "agentTaskManager.hideTask",
+        "title": "Hide Task from List",
+        "category": "Agent Tasks",
+        "icon": "$(eye-closed)"
+      },
+      {
+        "command": "agentTaskManager.restoreHiddenTasks",
+        "title": "Restore Hidden Tasks...",
+        "category": "Agent Tasks",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "agentTaskManager.toggleGroupBy",
+        "title": "Change Grouping (Host / Agent / Status)",
+        "category": "Agent Tasks",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "agentTaskManager.addRemoteDaemon",
+        "title": "Add Remote Daemon Host...",
+        "category": "Agent Tasks",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "agentTaskManager.addSshHost",
+        "title": "Add SSH Host (from ~/.ssh/config or manual)...",
+        "category": "Agent Tasks",
+        "icon": "$(remote)"
+      },
+      {
+        "command": "agentTaskManager.removeHost",
+        "title": "Remove Remote Host",
+        "category": "Agent Tasks",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "agentTaskManager.openHostMonitor",
+        "title": "Inspect Machine Status (CPU / Memory / GPU)",
+        "category": "Agent Tasks",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "agentTaskManager.setDefaultModel",
+        "title": "Set Default Model for Agent...",
+        "category": "Agent Tasks",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "agentTaskManager.startNewTask",
+        "title": "Start New Agent Task...",
+        "category": "Agent Tasks",
+        "icon": "$(add)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "agentTaskManager.startNewTask",
+          "when": "view == agentTaskManager.tasksView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "agentTaskManager.filterTasks",
+          "when": "view == agentTaskManager.tasksView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "agentTaskManager.toggleHideHistory",
+          "when": "view == agentTaskManager.tasksView && !agentTaskManager.hideHistory",
+          "group": "navigation@3"
+        },
+        {
+          "command": "agentTaskManager.showHistoryTasks",
+          "when": "view == agentTaskManager.tasksView && agentTaskManager.hideHistory",
+          "group": "navigation@3"
+        },
+        {
+          "command": "agentTaskManager.toggleGroupBy",
+          "when": "view == agentTaskManager.tasksView",
+          "group": "navigation@4"
+        },
+        {
+          "command": "agentTaskManager.refresh",
+          "when": "view == agentTaskManager.tasksView",
+          "group": "navigation@5"
+        },
+        {
+          "command": "agentTaskManager.restoreHiddenTasks",
+          "when": "view == agentTaskManager.tasksView",
+          "group": "history@1"
+        },
+        {
+          "command": "agentTaskManager.addRemoteDaemon",
+          "when": "view == agentTaskManager.hostsView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "agentTaskManager.addSshHost",
+          "when": "view == agentTaskManager.hostsView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "agentTaskManager.refresh",
+          "when": "view == agentTaskManager.hostsView",
+          "group": "navigation@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "agentTaskManager.openTask",
+          "when": "view == agentTaskManager.tasksView && viewItem =~ /^task/",
+          "group": "inline@1"
+        },
+        {
+          "command": "agentTaskManager.resumeInTerminal",
+          "when": "view == agentTaskManager.tasksView && viewItem =~ /^task/",
+          "group": "inline@2"
+        },
+        {
+          "command": "agentTaskManager.continueTask",
+          "when": "view == agentTaskManager.tasksView && viewItem =~ /^task/",
+          "group": "actions@1"
+        },
+        {
+          "command": "agentTaskManager.takeoverTask",
+          "when": "view == agentTaskManager.tasksView && viewItem =~ /^task/",
+          "group": "actions@2"
+        },
+        {
+          "command": "agentTaskManager.switchModel",
+          "when": "view == agentTaskManager.tasksView && viewItem =~ /^task/",
+          "group": "actions@3"
+        },
+        {
+          "command": "agentTaskManager.stopTask",
+          "when": "view == agentTaskManager.tasksView && viewItem == task:running",
+          "group": "actions@4"
+        },
+        {
+          "command": "agentTaskManager.regenerateTitle",
+          "when": "view == agentTaskManager.tasksView && viewItem =~ /^task/",
+          "group": "actions@5"
+        },
+        {
+          "command": "agentTaskManager.exportWorklog",
+          "when": "view == agentTaskManager.tasksView && viewItem =~ /^task/",
+          "group": "export@1"
+        },
+        {
+          "command": "agentTaskManager.hideTask",
+          "when": "view == agentTaskManager.tasksView && viewItem =~ /^task/",
+          "group": "visibility@1"
+        },
+        {
+          "command": "agentTaskManager.startNewTask",
+          "when": "view == agentTaskManager.hostsView && viewItem =~ /^host:/",
+          "group": "inline@0"
+        },
+        {
+          "command": "agentTaskManager.openHostMonitor",
+          "when": "view == agentTaskManager.hostsView && viewItem =~ /^host:/",
+          "group": "inline@1"
+        },
+        {
+          "command": "agentTaskManager.removeHost",
+          "when": "view == agentTaskManager.hostsView && viewItem == host:remote",
+          "group": "inline@2"
+        },
+        {
+          "command": "agentTaskManager.setDefaultModel",
+          "when": "view == agentTaskManager.agentsView && viewItem == agent",
+          "group": "inline@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Agent Task Manager",
+      "properties": {
+        "agentTaskManager.refreshIntervalSeconds": {
+          "type": "number",
+          "default": 15,
+          "minimum": 3,
+          "description": "Automatic background refresh interval in seconds."
+        },
+        "agentTaskManager.groupBy": {
+          "type": "string",
+          "enum": [
+            "host",
+            "agent",
+            "status"
+          ],
+          "default": "host",
+          "description": "How to group tasks in the sidebar."
+        },
+        "agentTaskManager.maxTasksPerAdapter": {
+          "type": "number",
+          "default": 40,
+          "description": "Maximum number of recent tasks to scan per adapter."
+        },
+        "agentTaskManager.defaultVisibleTasksPerGroup": {
+          "type": "number",
+          "default": 5,
+          "minimum": 0,
+          "description": "Number of recent tasks shown directly per host/group before folding older tasks into a collapsed History group (0 = show all)."
+        },
+        "agentTaskManager.hideHistoryTasks": {
+          "type": "boolean",
+          "default": false,
+          "description": "When enabled, completely hide older tasks beyond defaultVisibleTasksPerGroup instead of showing the collapsed History folder."
+        },
+        "agentTaskManager.remoteDaemons": {
+          "type": "array",
+          "default": [],
+          "description": "Remote Agent Hub Daemon endpoints (HTTP + WebSocket).",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "url"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "description": "Base URL of the daemon, e.g. http://192.168.1.20:7788"
+              },
+              "token": {
+                "type": "string",
+                "description": "Optional bearer token for authentication"
+              },
+              "enabled": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          }
+        },
+        "agentTaskManager.sshHosts": {
+          "type": "array",
+          "default": [],
+          "description": "Remote SSH hosts to discover and control agent sessions on.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "host"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "host": {
+                "type": "string",
+                "description": "SSH hostname or ~/.ssh/config alias (e.g. dev-box or user@10.0.0.5)"
+              },
+              "port": {
+                "type": "number",
+                "default": 22
+              },
+              "identityFile": {
+                "type": "string"
+              },
+              "remoteWorkspaces": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": []
+              },
+              "enabled": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          }
+        },
+        "agentTaskManager.customAgents": {
+          "type": "array",
+          "default": [],
+          "description": "Declarative custom CLI agent adapters.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "sessionsDir",
+              "cliCommand"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "sessionsDir": {
+                "type": "string",
+                "description": "Directory containing session log files (supports ~ expansion)"
+              },
+              "fileExtension": {
+                "type": "string",
+                "default": ".jsonl"
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "jsonl",
+                  "json",
+                  "markdown",
+                  "text"
+                ],
+                "default": "jsonl"
+              },
+              "cliCommand": {
+                "type": "string",
+                "description": "CLI executable name, e.g. my-agent"
+              },
+              "resumeArgsTemplate": {
+                "type": "string",
+                "default": "--resume {{sessionId}}",
+                "description": "Args template for resuming in terminal. Supports {{sessionId}}, {{model}}, {{cwd}}"
+              },
+              "continueArgsTemplate": {
+                "type": "string",
+                "default": "--resume {{sessionId}} -p {{prompt}}",
+                "description": "Args template for headless continuation. Supports {{sessionId}}, {{model}}, {{prompt}}, {{cwd}}"
+              },
+              "modelFlag": {
+                "type": "string",
+                "default": "--model"
+              },
+              "models": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "default": []
+              }
+            }
+          }
+        },
+        "agentTaskManager.defaultModels": {
+          "type": "object",
+          "default": {},
+          "description": "Default model overrides keyed by adapter ID (e.g. { \"antigravity\": \"gemini-4-neon-high\", \"claude-code\": \"claude-sonnet-4-6\" })."
+        },
+        "agentTaskManager.agentModels": {
+          "type": "object",
+          "default": {},
+          "description": "Additional or custom model options keyed by adapter ID (merged with live CLI model discovery & built-in presets). Example: { \"antigravity\": [\"gemini-4-neon-xhigh\"], \"claude-code\": [{ \"id\": \"claude-opus-4-6\", \"label\": \"Opus 4.6\" }] }."
+        },
+        "agentTaskManager.syncModelToAgentConfig": {
+          "type": "boolean",
+          "default": true,
+          "description": "When changing an agent's default model, also sync it to that agent's native config file (~/.gemini/antigravity-cli/settings.json, ~/.claude/settings.json, ~/.codex/config.toml, etc.)."
+        },
+        "agentTaskManager.persistentTerminalMode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "tmux",
+            "screen",
+            "none"
+          ],
+          "default": "auto",
+          "description": "Keep interactive agent terminal tasks alive across VS Code Reload Window using tmux or screen (auto prefers tmux, falls back to built-in screen)."
+        },
+        "agentTaskManager.autoReattachTerminalsOnReload": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically re-open and re-attach surviving persistent agent terminal sessions after VS Code Reload Window."
+        },
+        "agentTaskManager.titleGenerator": {
+          "type": "object",
+          "description": "Use a fast, lightweight small model to automatically generate concise task titles (especially for handoff/continued or long-prompt tasks).",
+          "default": {
+            "enabled": true,
+            "backend": "auto"
+          },
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true
+            },
+            "backend": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "agy",
+                "claude",
+                "codex",
+                "gemini",
+                "traecli",
+                "openai-api"
+              ],
+              "default": "auto"
+            },
+            "model": {
+              "type": "string",
+              "description": "Optional small model override (e.g. gemini-4-carbon-low, claude-haiku-4-5, o4-mini, gpt-4o-mini)"
+            },
+            "apiBaseUrl": {
+              "type": "string",
+              "description": "Optional OpenAI-compatible API base URL when backend is openai-api"
+            },
+            "apiKey": {
+              "type": "string",
+              "description": "Optional API key when backend is openai-api"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "agent-task-manager-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "VS Code extension & remote daemon for managing local and remote AI agent tasks across CLIs and IDEs",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@agent-hub/core && npm run build --workspace=@agent-hub/daemon && npm run build --workspace=agent-task-manager",
+    "typecheck": "npm run typecheck --workspace=@agent-hub/core && npm run typecheck --workspace=@agent-hub/daemon && npm run typecheck --workspace=agent-task-manager",
+    "test": "npm run build --workspace=@agent-hub/core && npm run build --workspace=@agent-hub/daemon && node --test tests/*.test.mjs",
+    "daemon": "node packages/daemon/dist/cli.js",
+    "package:vsix": "npm run package --workspace=agent-task-manager",
+    "clean": "rm -rf packages/*/dist packages/extension/out"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.95.0",
+    "@types/ws": "^8.5.13",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.2"
+  }
+}
